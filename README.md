@@ -41,8 +41,8 @@ profiles and sane defaults pre-seeded on first run:
 
 Azahar, Cemu, Dolphin, DOSBox Staging, DuckStation, Eden, ES-DE, Flycast,
 GZDoom and Freedoom, Lichii (experimental), MAME, melonDS, Modrinth App, PCSX2,
-PPSSPP, RetroArch, RPCS3, ScummVM, shadPS4, xemu, Xenia Edge, plus DarkPlaces,
-EDuke32, Flips, a Chromium browser and a file manager.
+PPSSPP, RetroArch, RPCS3, ScummVM, shadPS4, Supermodel, xemu, Xenia Edge, plus
+DarkPlaces, EDuke32, Flips, a Chromium browser and a file manager.
 
 Dolphin, Eden and Cemu are compiled from source at build time; the rest
 install from Ubuntu PPAs, upstream AppImages or release tarballs. Inside a

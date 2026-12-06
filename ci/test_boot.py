@@ -41,6 +41,7 @@ EXPECTED_VERSION_ENTRIES = {
     "rpcs3",
     "shadps4-pkg-extractor",
     "shadps4-qtlauncher",
+    "supermodel",
     "xbased",
     "xemu",
     "xenia-edge",
@@ -173,10 +174,16 @@ def test_broker_package_installed(station: Station) -> None:
     assert re.fullmatch(r"\d+\.\d+\.\d+", out.strip()), f"unexpected broker version {out!r}"
 
 
-# Built in their own images and cached by upstream version (build.yml), so
-# they can be older than the runtime image they are copied into. A library
-# the base dropped or bumped a soname on shows up here, not at launch.
-COMPILED_EMULATORS = ("/usr/local/bin/dolphin-emu", "/usr/bin/eden", "/usr/bin/Cemu")
+# Built in their own images and cached by upstream version (build.yml), or
+# for Supermodel downloaded prebuilt, so they can be older than the runtime
+# image they are copied into. A library the base dropped or bumped a soname
+# on shows up here, not at launch.
+COMPILED_EMULATORS = (
+    "/usr/local/bin/dolphin-emu",
+    "/usr/bin/eden",
+    "/usr/bin/Cemu",
+    "/opt/supermodel/supermodel",
+)
 
 
 @pytest.mark.parametrize("binary", COMPILED_EMULATORS)
@@ -224,3 +231,14 @@ def test_xbased_installed(station: Station) -> None:
     assert r.returncode == 0, f"ldd xbased failed: {r.stdout}{r.stderr}"
     unresolved = [line.strip() for line in r.stdout.splitlines() if "not found" in line]
     assert not unresolved, f"xbased has unresolved libraries: {unresolved}"
+
+
+def test_supermodel_seeded(station: Station) -> None:
+    """Startup seeds the controller INI and links the release's game list and art into the data root."""
+    data = "/config/.local/share/supermodel"
+    # Before the wrapper runs: Supermodel writes its stock INI when there is none.
+    station.exec("cmp", "/defaults/Supermodel.ini", f"{data}/Config/Supermodel.ini")
+    for bmp in ("p1crosshair.bmp", "p2crosshair.bmp"):
+        station.exec("s6-setuidgid", "abc", "test", "-r", f"{data}/Assets/{bmp}")
+    games = station.sh("HOME=/config s6-setuidgid abc /usr/bin/supermodel -print-games")
+    assert "eca" in games.split()
