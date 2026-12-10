@@ -106,6 +106,7 @@ jobs:
       eden: ${{ steps.refs.outputs.eden }}
       cemu: ${{ steps.refs.outputs.cemu }}
       lichii: ${{ steps.refs.outputs.lichii }}
+      duckstation: ${{ steps.refs.outputs.duckstation }}
     steps:
       - uses: actions/checkout@v7
 
@@ -120,7 +121,7 @@ jobs:
           set -euo pipefail
           repo="${REGISTRY}/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')-emulators"
           matrix='[]'
-          for name in dolphin eden cemu lichii; do
+          for name in dolphin eden cemu lichii duckstation; do
             if [[ "${name}" == lichii && -n "${LICHII_VERSION}" ]]; then
               version="${LICHII_VERSION}"
             else
