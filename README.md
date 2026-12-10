@@ -44,8 +44,11 @@ GZDoom and Freedoom, Lichii (experimental), MAME, melonDS, Modrinth App, PCSX2,
 PPSSPP, RetroArch, RPCS3, ScummVM, shadPS4, xemu, Xenia Edge, plus DarkPlaces,
 EDuke32, Flips, a Chromium browser and a file manager.
 
-Dolphin, Eden and Cemu are compiled from source at build time; the rest
-install from Ubuntu PPAs, upstream AppImages or release tarballs. Inside a
+Dolphin, Eden, Cemu and DuckStation are compiled from source at build time; the
+rest install from Ubuntu PPAs, upstream AppImages or release tarballs. DuckStation
+is compiled because its official Linux build refuses to run unless it was started
+from a mounted AppImage, which an extracted tree in a container can never be
+([#28](https://github.com/romm-streaming/romm-webstation/issues/28)). Inside a
 running container `webstation-versions` prints what each one resolved to.
 
 ## Running it
@@ -281,9 +284,15 @@ offer, and checks:
   nginx the only public listener, dev mode is off, the selkies master token
   and the broker secret appear in no response or log, and a container
   started without `BROKER_SECRET` refuses to bring the broker up.
+- **DuckStation.** The emulator is launched in the session desktop the way the
+  broker launches it, and must reach its emulator thread: four threads means it
+  is parked in a startup dialog, which is what an official build does when it
+  refuses to run from an extracted tree. The install must be where upstream's
+  unofficial-build check lets itself be silenced (under `/home`), and a fresh
+  `/config` must already carry that confirmation.
 - **Legacy builds.** Without `EDEN_LEGACY` and `XEMU_LEGACY` the bundled
-  Eden and xemu are left alone. A second container with both set swaps in
-  the downloaded builds, keeps xemu's argv[0] as `/opt/xemu/AppRun` so the
+  Eden and xemu are left alone. A second container with both set swaps in the
+  downloaded builds, keeps xemu's argv[0] as `/opt/xemu/AppRun` so the downloaded builds, keeps xemu's argv[0] as `/opt/xemu/AppRun` so the
   broker can find it, leaves no unresolved libraries, and lists both in
   `webstation-versions`. This check downloads from git.eden-emu.dev and
   Launchpad, so it runs on pull requests and with
@@ -320,7 +329,7 @@ unset, the Dockerfile picks the latest release itself.
 ## Repository layout
 
 ```
-Dockerfile               the image, single file, builder stages for Dolphin, Eden, Cemu and Lichii
+Dockerfile               the image, single file, builder stages for Dolphin, Eden, Cemu, Lichii and DuckStation
 root/                    files layered over the base image: s6 services, nginx template,
                          emulator defaults, desktop launchers, the MOTD branding
 package_versions.txt     what the current :latest contains, committed by the pipeline
